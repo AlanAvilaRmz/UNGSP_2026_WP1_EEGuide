@@ -1,0 +1,960 @@
+<!doctype html>
+<title>EEG · A Practical Guide</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* ── COLORBLIND-SAFE TOKENS (Okabe-Ito palette) ── */
+:root{
+  --blue:#0072B2; --sky:#56B4E9; --teal:#009E73;
+  --amber:#E69F00; --verm:#D55E00; --pink:#CC79A7; --yellow:#F0E442;
+  --bg:#F7F8FA; --bg2:#EDF0F3; --bg3:#DDE2E8;
+  --ink:#111827; --ink2:#374151; --ink3:#6B7280;
+  --border:#CBD5E1; --acc:var(--blue); --acc-lt:#EEF5FF;
+  --mono:'SF Mono','Consolas','Courier New',monospace;
+  --sans:system-ui,-apple-system,'Segoe UI',Helvetica,sans-serif;
+  --r:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0D1117; --bg2:#161B22; --bg3:#21262D;
+  --ink:#E6EDF3; --ink2:#B1BAC4; --ink3:#768390;
+  --border:#30363D; --acc:var(--sky); --acc-lt:#0D2340;
+}}
+:root[data-theme=dark]{--bg:#0D1117;--bg2:#161B22;--bg3:#21262D;--ink:#E6EDF3;--ink2:#B1BAC4;--ink3:#768390;--border:#30363D;--acc:var(--sky);--acc-lt:#0D2340;}
+:root[data-theme=light]{--bg:#F7F8FA;--bg2:#EDF0F3;--bg3:#DDE2E8;--ink:#111827;--ink2:#374151;--ink3:#6B7280;--border:#CBD5E1;--acc:var(--blue);--acc-lt:#EEF5FF;}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--bg)}
+
+/* ── MASTHEAD ── */
+.masthead{background:#060E16;border-bottom:1px solid #0A1A2A;height:58px;display:flex;align-items:center;gap:18px;padding:0 22px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.mh-logo{font-family:var(--mono);font-size:1.15rem;font-weight:700;letter-spacing:.18em;color:#56B4E9;white-space:nowrap;display:flex;align-items:baseline;gap:10px}
+.mh-full{font-size:.5em;font-weight:400;letter-spacing:.06em;opacity:.6;color:#56B4E9}
+.mh-theme{background:none;border:1px solid #1A3050;color:#768390;font-size:.78rem;padding:4px 9px;border-radius:4px;cursor:pointer;font-family:var(--mono)}
+.mh-theme:hover{color:#56B4E9;border-color:#56B4E9}
+
+/* ── LAYOUT ── */
+.layout{display:flex;height:calc(100vh - 58px - 30px);overflow:hidden}
+.site-footer{height:30px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-family:var(--mono);color:var(--ink3);gap:18px;padding:0 22px;flex-shrink:0}
+.site-note{font-size:.82rem;font-style:italic;color:var(--ink3);border-left:3px solid var(--acc);padding:6px 12px;margin-bottom:22px;max-width:680px;line-height:1.6;background:var(--acc-lt);border-radius:0 var(--r) var(--r) 0}
+.sidebar{width:196px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 0;overflow-y:auto}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 14px;background:none;border:none;border-left:2px solid transparent;cursor:pointer;text-align:left;width:100%;color:var(--ink3);font-size:.82rem;font-family:var(--sans);transition:all .14s}
+.nav-btn:hover{color:var(--ink);background:var(--bg3)}
+.nav-btn.active{color:var(--acc);border-left-color:var(--acc);background:var(--acc-lt)}
+.nb-n{font-family:var(--mono);font-size:.68rem;color:var(--ink3);flex-shrink:0}
+.nav-btn.active .nb-n{color:var(--acc)}
+.sidebar__spacer{flex:1}
+.sidebar__diagram{padding:10px;border-top:1px solid var(--border)}
+.sidebar__dlbl{font-size:.65rem;font-family:var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:5px}
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+.panel{display:none;padding:38px 46px 80px;max-width:820px}
+.panel.active{display:block}
+
+/* ── TYPOGRAPHY ── */
+h1{font-size:1.9rem;font-weight:700;line-height:1.2;margin-bottom:10px}
+.lede{font-size:1.04rem;color:var(--ink2);line-height:1.7;margin-bottom:26px;max-width:680px}
+h3{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:.6rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin:34px 0 13px}
+h3::after{content:'';flex:1;height:1px;background:var(--border)}
+p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
+.eyebrow{font-family:var(--mono);font-size:.6rem;color:var(--ink3);letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px}
+
+/* ── CALLOUTS ── */
+.callout{background:var(--acc-lt);border:1px solid var(--acc);border-radius:var(--r);padding:13px 17px;margin:16px 0;max-width:680px}
+.callout p{margin:0;font-size:.9rem;color:var(--ink2)}
+.callout strong{color:var(--acc)}
+.callout-warn{background:#FFF8EC;border-color:var(--amber)}
+:root[data-theme=dark] .callout-warn{background:#1A1200}
+.ref-link{color:var(--acc);font-size:.72em;font-family:var(--mono);vertical-align:super;margin-left:1px}
+
+/* ── DIAGRAMS ── */
+.diagram{margin:22px 0}
+.diagram canvas{display:block;width:100%;border-radius:var(--r);background:var(--bg2)}
+.diagram-cap{font-size:.8rem;color:var(--ink3);font-style:italic;margin-top:8px;line-height:1.55;max-width:680px}
+
+/* ── SCOPE (always dark) ── */
+.scope{background:#060E16;border:1px solid #0A1A2A;border-radius:var(--r);overflow:hidden;margin:10px 0}
+.scope canvas{display:block;width:100%}
+
+/* ── COLUMNS ── */
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;max-width:680px}
+.col-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+.col-card h4{font-size:.85rem;font-weight:600;margin-bottom:5px;color:var(--ink)}
+.col-card p{font-size:.82rem;margin:0;line-height:1.6}
+
+/* ── WAVE CARDS ── */
+.wave-grid{display:flex;flex-direction:column;gap:11px;margin:14px 0;max-width:680px}
+.wave-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;display:flex;gap:15px;align-items:flex-start}
+.wc-info{flex:1}
+.wc-name{font-size:.95rem;font-weight:700;margin-bottom:2px}
+.wc-hz{font-family:var(--mono);font-size:.72rem;color:var(--ink3)}
+.wc-desc{font-size:.82rem;color:var(--ink2);margin-top:5px;line-height:1.55}
+.wc-scope{flex-shrink:0;width:155px}
+.wc-scope canvas{width:100%;height:52px;border-radius:4px}
+
+/* ── ELECTRODE CARDS ── */
+.elec-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0;max-width:680px}
+.elec-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);border-top:3px solid var(--acc);padding:13px 15px}
+.elec-card h4{font-size:.88rem;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.elec-card p{font-size:.82rem;margin:0 0 8px;line-height:1.6}
+.spec-tag{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-family:var(--mono);font-size:.68rem;color:var(--ink3);padding:2px 8px;margin:2px 2px 0 0}
+
+/* ── CLINICAL ── */
+.clinical-example{margin:18px 0}
+.ex-controls{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ex-label{font-family:var(--mono);font-size:.7rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em}
+.btn-trigger{background:var(--acc);color:#fff;border:none;border-radius:4px;font-size:.82rem;font-family:var(--sans);font-weight:600;padding:7px 15px;cursor:pointer;transition:opacity .14s}
+.btn-trigger:hover{opacity:.82}
+.btn-reset{background:none;border:1px solid var(--border);color:var(--ink3);border-radius:4px;font-size:.82rem;font-family:var(--sans);padding:7px 12px;cursor:pointer}
+.btn-reset:hover{border-color:var(--ink3);color:var(--ink)}
+
+/* ── PROCESSING STEPS ── */
+.proc-steps{counter-reset:step;margin:14px 0;padding:0;list-style:none;max-width:680px}
+.proc-steps li{counter-increment:step;display:flex;gap:13px;margin-bottom:11px;align-items:flex-start}
+.proc-steps li::before{content:counter(step);flex-shrink:0;width:23px;height:23px;border-radius:50%;background:var(--acc);color:#fff;font-family:var(--mono);font-size:.72rem;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.proc-steps li span{font-size:.9rem;color:var(--ink2);line-height:1.6}
+.proc-steps li strong{color:var(--ink)}
+
+/* ── INDUSTRY TABLE ── */
+.ind-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.83rem;max-width:680px}
+.ind-table th{background:var(--bg3);color:var(--ink3);font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.ind-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:top;line-height:1.5}
+.ind-table tr:last-child td{border-bottom:none}
+.ind-table tr:hover td{background:var(--bg2)}
+.ind-table td strong{color:var(--ink)}
+
+/* ── REFS ── */
+.ref-list{padding-left:18px;margin:10px 0}
+.ref-list li{font-size:.78rem;color:var(--ink3);line-height:1.6;margin-bottom:3px}
+
+@media(max-width:660px){
+  .sidebar{display:none}
+  .panel{padding:22px 18px 60px}
+  .cols-2,.elec-grid{grid-template-columns:1fr}
+  .wave-card{flex-direction:column}
+  .wc-scope{width:100%}
+}
+</style>
+
+<!-- ══ MASTHEAD ══ -->
+<header class="masthead">
+  <div class="mh-logo">EEG <span class="mh-full">Electroencephalogram</span></div>
+  <button class="mh-theme" id="themeToggle">◐</button>
+</header>
+
+<div class="layout">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <button class="nav-btn active" data-tab="foundations"><span class="nb-n">01</span><span>Foundations</span></button>
+  <button class="nav-btn" data-tab="electrodes"><span class="nb-n">02</span><span>Electrodes</span></button>
+  <button class="nav-btn" data-tab="waves"><span class="nb-n">03</span><span>Brain Waves</span></button>
+  <button class="nav-btn" data-tab="clinical"><span class="nb-n">04</span><span>Clinical Examples</span></button>
+  <button class="nav-btn" data-tab="industry"><span class="nb-n">05</span><span>Industry Landscape</span></button>
+  <div class="sidebar__spacer"></div>
+  <div class="sidebar__diagram">
+    <div class="sidebar__dlbl">WP1 · EEG</div>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- ══ PANEL 01: FOUNDATIONS ══ -->
+<div class="panel active" id="panel-foundations">
+  <p class="site-note">* This is a representation to understand EEG as a tool — a first glance into the potential of these instruments for diagnosis and for curious minds. 🙂</p>
+  <div class="eyebrow">Section 01 · Foundations</div>
+  <h1>What is an EEG?</h1>
+  <p class="lede">An electroencephalogram (EEG) records the brain's electrical activity through electrodes placed on the scalp. It does not detect individual neurons — it captures the <em>synchronised sum</em> of millions of them firing together, with millisecond time resolution no other non-invasive brain scanner can match.</p>
+
+  <h3>A brief history</h3>
+  <p>The first human EEG was recorded by <strong>Hans Berger</strong> in Jena in 1924, but he waited until 1929 to publish — five years of self-doubt about what he had found.<span class="ref-link">[Berger 1929]</span> Edgar Adrian and B.H.C. Matthews independently confirmed the technique in Cambridge in 1934, giving EEG the scientific credibility it needed.<span class="ref-link">[Adrian &amp; Matthews 1934]</span> The <strong>10-20 international electrode placement system</strong> was introduced by Herbert Jasper in 1958, so that recordings from different laboratories could be meaningfully compared — a standard still used globally today.<span class="ref-link">[Jasper 1958]</span> Modern digital systems with 24-bit ADCs, 256-channel arrays, and sub-microvolt noise floors have since transformed EEG from an analogue chart recording into a quantitative neuroscience instrument.</p>
+
+  <h3>How the signal is generated</h3>
+  <p>Brain cells communicate via tiny electrical pulses. The EEG signal comes mainly from <strong>postsynaptic potentials (PSPs)</strong> — slow voltage changes at synapses that last 10–100 ms.<span class="ref-link">[He et al. 2018]</span> A single neuron is too weak to detect at the scalp. But the cortex is arranged in <strong>columns of pyramidal neurons</strong>, all pointing in the same direction. When ~6 million neurons in a column fire together, their combined electrical effect — called a <strong>dipole</strong> — becomes large enough to reach a scalp electrode.</p>
+
+  <div class="diagram">
+    <canvas id="c-neuron" height="240"></canvas>
+    <div class="diagram-cap"><strong>Fig 1.</strong> Left: a single pyramidal neuron. When synaptic input arrives at the dendrite tip, it creates a positive pole (+) at the top and a negative pole (−) below — an electrical dipole. Right: millions of these neurons aligned in a cortical column. Their dipoles all point the same way and add up, producing a field large enough for the scalp electrode to detect. The live trace shows this summed EEG signal.</div>
+  </div>
+
+  <h3>Why the signal weakens so much</h3>
+  <p>The electrical field from the cortex must pass through several tissue layers before reaching the scalp electrode. The skull is the dominant barrier — its electrical resistivity is roughly <strong>80× higher</strong> than brain tissue,<span class="ref-link">[Rush &amp; Driscoll 1969]</span> causing a dramatic drop in signal strength. The CSF layer just below the skull is highly conductive (ρ ≈ 0.65 Ω·m) and barely attenuates the signal, so the skull alone is responsible for most of the loss. By the time the cortical signal reaches the scalp, it has been reduced to roughly <strong>0.1–0.5%</strong> of its original amplitude.</p>
+
+  <div class="diagram">
+    <canvas id="c-layers" height="300"></canvas>
+    <div class="diagram-cap"><strong>Fig 2.</strong> Signal attenuation through tissue layers. The CSF (below the skull) is highly conductive and passes most of the signal; the skull — with resistivity ~80× that of brain — is the dominant barrier, attenuating the signal to ~1–2%.<span class="ref-link">[Rush &amp; Driscoll 1969]</span> This is why EEG amplifiers must achieve a noise floor below 1 µV RMS — the signal reaching the electrode is just a few microvolts.</div>
+  </div>
+
+  <h3>How EEG compares to other methods</h3>
+  <div class="cols-2">
+    <div class="col-card">
+      <h4>EEG vs fMRI</h4>
+      <p>fMRI measures blood flow changes that lag neural activity by 4–6 seconds. EEG captures events in milliseconds. fMRI maps <em>where</em> deep regions activate; EEG maps <em>when</em> cortical processes happen.</p>
+    </div>
+    <div class="col-card">
+      <h4>EEG vs MEG</h4>
+      <p>MEG measures the same neural currents via their magnetic field. Less affected by the skull, better spatial resolution — but requires a magnetically shielded room and is far more expensive and less portable.</p>
+    </div>
+    <div class="col-card">
+      <h4>EEG vs fNIRS</h4>
+      <p>fNIRS measures blood oxygenation via light — temporal resolution is seconds, not milliseconds. Portable and tolerant of movement, making it a complementary tool for wearable and neonatal studies.</p>
+    </div>
+    <div class="col-card">
+      <h4>EEG vs intracranial (iEEG)</h4>
+      <p>Placing electrodes on or inside the brain gives 100–1000× larger signals and millimetre spatial resolution. Essential for epilepsy surgery planning but requires a neurosurgical procedure.</p>
+    </div>
+  </div>
+
+  <h3>References</h3>
+  <ol class="ref-list">
+    <li>Berger H. Über das Elektrenkephalogramm des Menschen. <em>Archiv für Psychiatrie</em> 1929;87:527–570.</li>
+    <li>Adrian ED, Matthews BHC. The Berger rhythm: potential changes from the occipital lobes in man. <em>Brain</em> 1934;57:355–385.</li>
+    <li>Jasper HH. The ten-twenty electrode system of the International Federation. <em>Electroencephalogr Clin Neurophysiol</em> 1958;10:371–375.</li>
+    <li>Rush S, Driscoll DA. EEG electrode sensitivity — an application of reciprocity. <em>IEEE Trans Biomed Eng</em> 1969;16:15–22.</li>
+    <li>He B et al. Electrophysiological source imaging: a noninvasive window to brain dynamics. <em>Annu Rev Biomed Eng</em> 2018;20:171–196.</li>
+    <li>Niedermeyer E, Lopes da Silva FH (Eds). <em>Niedermeyer's Electroencephalography</em>, 7th ed. Oxford University Press, 2017.</li>
+  </ol>
+</div>
+
+<!-- ══ PANEL 02: ELECTRODES ══ -->
+<div class="panel" id="panel-electrodes">
+  <div class="eyebrow">Section 02 · Electrodes &amp; Hardware</div>
+  <h1>Electrodes &amp; Hardware</h1>
+  <p class="lede">Each electrode converts ionic current in biological tissue into an electronic signal. The choice of electrode type determines signal quality, setup time, and whether the system is suitable for routine clinical use.</p>
+
+  <h3>Clinically approved electrode types</h3>
+  <div class="elec-grid">
+    <div class="elec-card" style="border-top-color:#0072B2">
+      <h4>Ag/AgCl — Clinical Standard</h4>
+      <p>Silver–silver chloride electrodes are the most widely used type in clinical EEG. Their electrochemical stability gives very low drift (&lt;50 µV/hour) and low noise. Applied with conductive gel to ensure good contact. CE marked and FDA cleared for routine clinical use.</p>
+      <span class="spec-tag">CE / FDA</span><span class="spec-tag">Low noise</span><span class="spec-tag">Requires gel</span>
+    </div>
+    <div class="elec-card" style="border-top-color:#009E73">
+      <h4>Gold Cup — Research Standard</h4>
+      <p>Cup-shaped gold electrodes filled with conductive paste. Widely used in ERP research and clinical labs. Biocompatible, durable, and well-characterised signal properties. Require gel or paste and ~20 min preparation time for a full cap.</p>
+      <span class="spec-tag">CE / FDA</span><span class="spec-tag">ERP research</span><span class="spec-tag">Requires paste</span>
+    </div>
+    <div class="elec-card" style="border-top-color:#E69F00">
+      <h4>Active Dry — No Gel Needed</h4>
+      <p>Pin or foam electrodes with a built-in amplifier at the electrode site. No gel required — scalp contact alone is sufficient. Signal quality is lower than wet electrodes but enables rapid deployment and ambulatory monitoring. Available in several CE-marked systems.</p>
+      <span class="spec-tag">CE marked</span><span class="spec-tag">No gel</span><span class="spec-tag">Ambulatory</span>
+    </div>
+    <div class="elec-card" style="border-top-color:#CC79A7">
+      <h4>Saline Felt — Rapid Deployment</h4>
+      <p>Saline-soaked felt pads provide low-impedance contact without gel, enabling setup by non-specialist staff in under 5 minutes. Used in ICU and emergency settings. Electrodes dry out after 8–12 hours. Available in FDA-cleared ICU monitoring systems.</p>
+      <span class="spec-tag">CE / FDA</span><span class="spec-tag">Fast setup</span><span class="spec-tag">ICU / emergency</span>
+    </div>
+  </div>
+
+  <h3>The 10-20 international placement system</h3>
+  <p>Standardised by Jasper in 1958,<span class="ref-link">[Jasper 1958]</span> the <strong>10-20 system</strong> defines 21 electrode positions as percentages (10% and 20%) of skull distances between anatomical landmarks (nasion, inion, preauricular points). This ensures recordings are comparable across laboratories worldwide. Extended systems use 64, 128, or 256 channels.</p>
+
+  <div class="diagram">
+    <canvas id="c-electrode-diagram" height="320"></canvas>
+    <div class="diagram-cap"><strong>Fig 3.</strong> Top view of the 10-20 system. Colour coding: <strong style="color:#0072B2">Frontal</strong> (executive function, working memory) · <strong style="color:#009E73">Central</strong> (motor &amp; somatosensory cortex) · <strong style="color:#E69F00">Temporal</strong> (language, auditory, memory) · <strong style="color:#CC79A7">Parietal</strong> (spatial processing, P300) · <strong style="color:#D55E00">Occipital</strong> (visual cortex, alpha rhythm).</div>
+  </div>
+
+  <h3>Why multiple electrodes?</h3>
+  <div class="cols-2">
+    <div class="col-card">
+      <h4>Spatial localisation</h4>
+      <p>A single electrode cannot identify the source of a signal — it records the sum of all activity beneath it. Comparing amplitude differences across many channels lets computational methods triangulate the active cortical region.</p>
+    </div>
+    <div class="col-card">
+      <h4>Source separation</h4>
+      <p>Artefacts and brain signals that differ in their scalp distribution (e.g., eye blinks at Fp1 vs. visual responses at O1) can be mathematically separated using Independent Component Analysis (ICA).</p>
+    </div>
+  </div>
+
+  <h3>Amplifier requirements</h3>
+  <p>A clinical EEG amplifier needs: input impedance &gt;100 MΩ, <strong>CMRR &gt;100 dB</strong> at 50/60 Hz (to reject mains hum), noise floor &lt;1 µV RMS, and bandwidth 0.1–300 Hz. Modern 24-bit ADCs provide sufficient dynamic range to capture both large slow waves and subtle fast oscillations simultaneously.</p>
+
+  <h3>Emerging materials — conducting polymers</h3>
+  <p><strong>PEDOT:PSS</strong> (poly(3,4-ethylenedioxythiophene) doped with poly(styrene sulfonate)) is a leading research material for next-generation bioelectronic interfaces. Unlike metal electrodes, it combines mixed ionic–electronic conductivity, very low impedance, and a mechanical softness — Young's modulus ~1–10 MPa when hydrated — that is far closer to neural tissue than platinum or gold. It can also record electrophysiology and detect neurochemicals in the same device, making it central to the emerging field of organic bioelectronics.<span class="ref-link">[Rivnay et al. 2018]</span> These properties make PEDOT:PSS a key material for bioelectronic interfaces.<span class="ref-link">[Avila et al. 2026]</span> Current research is still actively evolving — open challenges include long-term stability under chronic implantation, scalable fabrication of high-density arrays, and the regulatory steps needed for clinical translation.<span class="ref-link">[Paulsen et al. 2020]</span></p>
+  <div class="callout callout-warn">
+    <p><strong>Not CE/FDA approved for routine clinical EEG.</strong> Conducting polymer electrodes are a research-stage technology. None are currently indicated for routine diagnostic scalp EEG, though early-phase human studies with implantable polymer arrays are underway.</p>
+  </div>
+
+  <h3>References</h3>
+  <ol class="ref-list">
+    <li>Jasper HH. The ten-twenty electrode system of the International Federation. <em>Electroencephalogr Clin Neurophysiol</em> 1958;10:371–375.</li>
+    <li>Chi YM, Jung T-P, Cauwenberghs G. Dry-contact and noncontact biopotential electrodes: methodological review. <em>IEEE Rev Biomed Eng</em> 2010;3:106–119.</li>
+    <li>Ferree TC, Luu P, Russell GS, Tucker DM. Scalp electrode impedance, infection risk, and EEG data quality. <em>Clin Neurophysiol</em> 2001;112:536–544.</li>
+    <li>Rivnay J, Inal S, Salleo A, Owens RM, Berggren M, Malliaras GG. Organic electrochemical transistors. <em>Nature Reviews Materials</em> 2018;3:17086.</li>
+    <li>Paulsen BD, Tybrandt K, Stavrinidou E, Rivnay J. Organic mixed ionic-electronic conductors. <em>Nature Materials</em> 2020;19:13–26.</li>
+    <li>Avila A et al. PEDOT:PSS — a key material for bioelectronic interfaces. <em>Advanced Science</em> 2026.</li>
+  </ol>
+</div>
+
+<!-- ══ PANEL 03: BRAIN WAVES ══ -->
+<div class="panel" id="panel-waves">
+  <div class="eyebrow">Section 03 · Frequency Bands</div>
+  <h1>The five frequency bands</h1>
+  <p class="lede">EEG is analysed by dividing the signal into frequency bands. Each band reflects distinct neural processes, cognitive states, and clinical patterns. The animated oscilloscope traces below show each band at biologically accurate relative frequencies and amplitudes.</p>
+
+  <div class="wave-grid" id="wave-grid"></div>
+
+  <h3>Event-related desynchronisation &amp; synchronisation</h3>
+  <p>When a cognitive or sensory event occurs, oscillatory power in a given band can either decrease (<strong>ERD</strong> — event-related desynchronisation) or increase (<strong>ERS</strong> — event-related synchronisation) relative to a pre-event baseline.<span class="ref-link">[Pfurtscheller &amp; Lopes da Silva 1999]</span> These changes are the basis of many BCI systems and cognitive neuroscience paradigms.</p>
+  <div class="cols-2">
+    <div class="col-card">
+      <h4>ERD — power decreases</h4>
+      <p>Alpha ERD over occipital cortex when eyes open or visual input arrives. Beta ERD over contralateral motor cortex just before voluntary movement — the core signal for motor imagery BCI prosthetics.</p>
+    </div>
+    <div class="col-card">
+      <h4>ERS — power increases</h4>
+      <p>Beta ERS ("beta rebound") 500–1000 ms after movement completion. Frontal theta ERS at Fz during working memory load — a reliable cognitive effort marker used in neuroergonomics research.</p>
+    </div>
+  </div>
+
+  <h3>Signal processing pipeline</h3>
+  <ol class="proc-steps">
+    <li><span><strong>High-pass filter (0.1–1 Hz)</strong> — removes slow DC drifts from sweat and electrode movement.</span></li>
+    <li><span><strong>Re-reference</strong> — subtract a common reference (average of all electrodes, or linked mastoids) so channels are comparable.</span></li>
+    <li><span><strong>Artifact removal / ICA</strong> — identify and remove eye blinks (frontal channels), jaw muscle noise (high-frequency, temporal), and heartbeat artefacts using Independent Component Analysis.</span></li>
+    <li><span><strong>Epoching</strong> — cut the continuous signal into short time windows locked to experimental events (e.g., stimulus onset ±1 s) for event-related analysis.</span></li>
+    <li><span><strong>Spectral analysis</strong> — compute power spectra (FFT) or time-frequency maps (wavelet) to extract band power, ERD/ERS, or evoked potentials for statistical analysis or classification.</span></li>
+  </ol>
+
+  <h3>References</h3>
+  <ol class="ref-list">
+    <li>Pfurtscheller G, Lopes da Silva FH. Event-related EEG/MEG synchronization and desynchronization: basic principles. <em>Clin Neurophysiol</em> 1999;110:1842–1857.</li>
+    <li>Delorme A, Makeig S. EEGLAB: an open source toolbox for analysis of single-trial EEG dynamics. <em>J Neurosci Methods</em> 2004;134:9–21.</li>
+    <li>Makeig S et al. Mining event-related brain dynamics. <em>Trends Cogn Sci</em> 2004;8:204–210.</li>
+  </ol>
+</div>
+
+<!-- ══ PANEL 04: CLINICAL ══ -->
+<div class="panel" id="panel-clinical">
+  <div class="eyebrow">Section 04 · Clinical Examples</div>
+  <h1>Reading clinical EEG patterns</h1>
+  <p class="lede">Clinical neurophysiologists identify brain conditions by recognising specific patterns in the EEG recording. Press <strong>Trigger</strong> to start each example and <strong>Reset</strong> to return to baseline.</p>
+
+  <div class="callout callout-warn">
+    <p><strong>* For public understanding only.</strong> The traces shown here are schematic representations designed to illustrate the <em>concept</em> of each pattern. They are not real clinical recordings and do not represent actual patient data. This content is intended for general education — it is not a substitute for clinical EEG training, interpretation guidelines, or medical advice.</p>
+  </div>
+
+  <h3>Normal resting EEG *</h3>
+  <p>A healthy adult at rest shows <strong>posterior alpha</strong> (8–13 Hz) strongest at the occipital electrodes (O1/O2) with eyes closed.<span class="ref-link">[Pfurtscheller &amp; Lopes da Silva 1999]</span> When eyes open — or a task begins — alpha disappears (desynchronises). Other regions show lower-amplitude beta activity.</p>
+  <div class="clinical-example">
+    <div class="ex-controls">
+      <span class="ex-label">Example 1</span>
+      <button class="btn-trigger" onclick="clinicalTrigger('normal')">▶ Open eyes (alpha suppression)</button>
+      <button class="btn-reset" onclick="clinicalReset('normal')">Reset</button>
+    </div>
+    <div class="scope"><canvas id="c-normal" height="210"></canvas></div>
+  </div>
+
+  <h3>Absence epilepsy — 3 Hz spike-wave *</h3>
+  <p>Absence seizures produce a highly distinctive pattern: <strong>3 Hz spike-wave complexes</strong> appearing simultaneously across all channels (generalised).<span class="ref-link">[Fisher et al. 2017]</span> Each burst lasts 5–30 seconds. The patient is briefly unresponsive but does not convulse. Highly treatable once correctly identified.<span class="ref-link">[Berg et al. 2010]</span></p>
+  <div class="clinical-example">
+    <div class="ex-controls">
+      <span class="ex-label">Example 2</span>
+      <button class="btn-trigger" onclick="clinicalTrigger('absence')">▶ Trigger seizure burst</button>
+      <button class="btn-reset" onclick="clinicalReset('absence')">Reset</button>
+    </div>
+    <div class="scope"><canvas id="c-absence" height="210"></canvas></div>
+  </div>
+
+  <h3>Focal seizure onset *</h3>
+  <p>Focal seizures begin in one cortical region and may or may not spread.<span class="ref-link">[Fisher et al. 2017]</span> The EEG shows a localised build-up of rhythmic activity — typically increasing frequency — starting in a few channels before becoming generalised. Identifying the focus is critical for surgical planning.</p>
+  <div class="clinical-example">
+    <div class="ex-controls">
+      <span class="ex-label">Example 3</span>
+      <button class="btn-trigger" onclick="clinicalTrigger('focal')">▶ Trigger focal onset (left frontal)</button>
+      <button class="btn-reset" onclick="clinicalReset('focal')">Reset</button>
+    </div>
+    <div class="scope"><canvas id="c-focal" height="210"></canvas></div>
+  </div>
+
+  <h3>Muscle artifact *</h3>
+  <p>Scalp muscles produce high-frequency (&gt;30 Hz) electrical activity that contaminates the EEG. Muscle artifact — often from jaw clenching or forehead frowning — is one of the most common sources of false positives in automated seizure detection algorithms.</p>
+  <div class="clinical-example">
+    <div class="ex-controls">
+      <span class="ex-label">Example 4</span>
+      <button class="btn-trigger" onclick="clinicalTrigger('artifact')">▶ Trigger jaw clench</button>
+      <button class="btn-reset" onclick="clinicalReset('artifact')">Reset</button>
+    </div>
+    <div class="scope"><canvas id="c-artifact" height="210"></canvas></div>
+  </div>
+
+  <h3>References</h3>
+  <ol class="ref-list">
+    <li>Fisher RS et al. Operational classification of seizure types by the International League Against Epilepsy. <em>Epilepsia</em> 2017;58:522–530.</li>
+    <li>Berg AT et al. Revised terminology and concepts for organization of seizures and epilepsies: report of the ILAE Commission. <em>Epilepsia</em> 2010;51:676–685.</li>
+    <li>Pfurtscheller G, Lopes da Silva FH. Event-related EEG/MEG synchronization and desynchronization. <em>Clin Neurophysiol</em> 1999;110:1842–1857.</li>
+    <li>Niedermeyer E, Lopes da Silva FH (Eds). <em>Niedermeyer's Electroencephalography</em>, 7th ed. Oxford University Press, 2017. (Standard clinical reference for EEG pattern interpretation.)</li>
+  </ol>
+</div>
+
+<!-- ══ PANEL 05: INDUSTRY ══ -->
+<div class="panel" id="panel-industry">
+  <div class="eyebrow">Section 05 · Industry Landscape</div>
+  <h1>EEG technology landscape</h1>
+  <p class="lede">The EEG market spans clinical hospital systems, ambulatory monitors, AI-assisted interpretation tools, and research platforms. Below is an overview of key players by segment.</p>
+
+  <h3>What a hospital needs for a complete clinical EEG</h3>
+  <table class="ind-table">
+    <thead><tr><th>Item</th><th>Specification &amp; Role</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>EEG amplifier</strong></td>
+        <td>19–256 channels · 24-bit ADC · CMRR &gt;100 dB · noise &lt;1 µV RMS · bandwidth 0.1–300 Hz. The core recording unit; digitises all electrode signals simultaneously.</td>
+        <td>Nihon Kohden JE-921A, Natus Quantum</td>
+      </tr>
+      <tr>
+        <td><strong>Electrodes &amp; caps</strong></td>
+        <td>Ag/AgCl sintered or gold-cup electrodes for routine use; saline-felt array for ICU rapid deployment. Electrode cap or individual placement with measured 10-20 positions.</td>
+        <td>Natus standard cups, Waveguard cap (ANT Neuro)</td>
+      </tr>
+      <tr>
+        <td><strong>Conductive gel / paste</strong></td>
+        <td>Electrolytic gel or paste to lower skin–electrode contact impedance below 5 kΩ. Abrasive gel also preps the skin. Required for all wet-electrode setups.</td>
+        <td>Ten20 paste, Elefix gel (Nihon Kohden)</td>
+      </tr>
+      <tr>
+        <td><strong>Impedance meter</strong></td>
+        <td>Verifies contact quality before and during recording. Most modern amplifiers include built-in impedance checking with colour-coded pass/fail display per channel.</td>
+        <td>Built into most modern amplifiers</td>
+      </tr>
+      <tr>
+        <td><strong>Workstation &amp; EEG software</strong></td>
+        <td>Dedicated PC running EEG acquisition, display, and review software. Must support at least 30 mm/s paper speed equivalent and standard filter presets. DICOM / HL7 integration for hospital IT systems.</td>
+        <td>Natus NeuroWorks, Nihon Kohden EEG-1200</td>
+      </tr>
+      <tr>
+        <td><strong>Clinical display</strong></td>
+        <td>High-resolution monitor (≥24 in) for real-time trace review. Neurophysiologists typically use dual-monitor setups — one for traces, one for patient video and reports.</td>
+        <td>Standard medical-grade clinical monitor</td>
+      </tr>
+      <tr>
+        <td><strong>Synchronised video camera</strong></td>
+        <td>IR-capable camera time-locked to the EEG recording. Essential for correlating movements, eye blinks, and clinical signs with EEG patterns. Mandatory in epilepsy monitoring units (EMUs).</td>
+        <td>Integrated in LTM systems (Natus, Nihon Kohden)</td>
+      </tr>
+      <tr>
+        <td><strong>Photic stimulator</strong></td>
+        <td>Strobe lamp delivering calibrated flash rates (1–60 Hz) to provoke photoparoxysmal responses. Standard in the routine epilepsy protocol. Positioned ~30 cm from the patient's eyes.</td>
+        <td>Grass PS33 Plus, Nicolet photic stimulator</td>
+      </tr>
+      <tr>
+        <td><strong>Patient bed / recliner</strong></td>
+        <td>Shielded, grounded examination couch or reclining chair. Electrical shielding reduces mains-frequency artifact. Adjustable height aids electrode application.</td>
+        <td>Earthed clinical couch</td>
+      </tr>
+      <tr>
+        <td><strong>Reporting &amp; archiving system</strong></td>
+        <td>Software for writing structured neurophysiology reports, annotating recordings, and archiving to PACS or hospital EHR. Regulatory requirement for clinical record-keeping (CE/FDA class II).</td>
+        <td>Natus NeuroWorks, Medibase, custom PACS</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Clinical EEG systems</h3>
+  <table class="ind-table">
+    <thead><tr><th>Company</th><th>Country</th><th>Technology &amp; Clinical Focus</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Nihon Kohden</strong></td><td>Japan</td><td>Clinical EEG/EMG systems, long-term epilepsy monitoring units (LTM). Global leader in hospital neurophysiology. Leader: Hiroshi Suzuki (CEO).</td></tr>
+      <tr><td><strong>Natus Medical</strong></td><td>USA</td><td>Nicolet EEG amplifiers and software. Newborn EEG screening, epilepsy monitoring units. Leader: Jon Harber (CEO).</td></tr>
+      <tr><td><strong>Compumedics</strong></td><td>Australia</td><td>Grael ambulatory EEG and Siesta polysomnography systems. Focus on sleep staging and clinical research. Leader: David Burton (CEO).</td></tr>
+      <tr><td><strong>Dräger</strong></td><td>Germany</td><td>ICU neuromonitoring; EEG combined with depth-of-anaesthesia monitors for critical care. CE marked. Leader: Stefan Dräger (CEO).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>AI-assisted interpretation</h3>
+  <table class="ind-table">
+    <thead><tr><th>Company</th><th>Country</th><th>Technology &amp; Focus</th></tr></thead>
+    <tbody>
+      <tr><td><strong>dEEGtal</strong></td><td>Switzerland</td><td>AI-powered EEG reading assistant for epilepsy diagnosis. Cloud platform for remote EEG reporting. Spin-out from the Wyss Center, Geneva. Leader: Pieter van Mierlo (CSO).</td></tr>
+      <tr><td><strong>Ceribell</strong></td><td>USA</td><td>Rapid-response EEG for ICU seizure detection. Saline electrode array deployable in minutes by bedside nurses. FDA cleared. Leader: Jane Wan (CEO).</td></tr>
+      <tr><td><strong>BrainScope</strong></td><td>USA</td><td>Portable EEG for traumatic brain injury assessment in emergency settings. FDA-cleared algorithm for concussion triage. Leader: Leslie Ziegler (CEO).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Research &amp; BCI platforms</h3>
+  <table class="ind-table">
+    <thead><tr><th>Company</th><th>Country</th><th>Technology &amp; Focus</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Brain Products</strong></td><td>Germany</td><td>BrainAmp MR-compatible amplifiers, actiCHamp active electrode systems (up to 256 channels). Standard in cognitive neuroscience research labs worldwide. Leader: Boris Kotchoubey.</td></tr>
+      <tr><td><strong>g.tec medical engineering</strong></td><td>Austria</td><td>g.Nautilus active dry-electrode BCI headset. CE marked for clinical research. Specialises in motor rehabilitation and communication BCIs. Leader: Christoph Guger (CEO).</td></tr>
+      <tr><td><strong>Emotiv</strong></td><td>Australia / USA</td><td>EPOC X and Insight consumer/research EEG headsets (14–32 channels). Used in academic research, neuromarketing, and wellbeing applications. Leader: Tan Le (CEO).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>References</h3>
+  <ol class="ref-list">
+    <li>Britton JW et al. Electroencephalography (EEG): an introductory text and atlas of normal and abnormal findings in adults, children, and infants. American Epilepsy Society, 2016.</li>
+    <li>Chi YM, Jung T-P, Cauwenberghs G. Dry-contact and noncontact biopotential electrodes: methodological review. <em>IEEE Rev Biomed Eng</em> 2010;3:106–119.</li>
+  </ol>
+</div>
+
+</main>
+</div>
+
+<footer class="site-footer">
+  <span>EEG · A Practical Guide · For public understanding</span>
+  <span id="site-date"></span>
+</footer>
+
+<script>
+// ── THEME ──
+(()=>{
+  const stored=localStorage.getItem('eeg-guide-theme');
+  if(stored) document.documentElement.setAttribute('data-theme',stored);
+  document.getElementById('themeToggle').addEventListener('click',()=>{
+    const cur=document.documentElement.getAttribute('data-theme');
+    const isDark=cur==='dark'||(!cur&&matchMedia('(prefers-color-scheme:dark)').matches);
+    const next=isDark?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('eeg-guide-theme',next);
+  });
+})();
+
+// ── TABS ──
+document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+    const p=document.getElementById('panel-'+b.dataset.tab);
+    if(p) p.classList.add('active');
+    b.classList.add('active');
+    document.querySelector('.main').scrollTop=0;
+  });
+});
+
+// ── UTILS ──
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function sin(f,t,a=1,ph=0){return Math.sin(2*Math.PI*f*t+ph)*a}
+function noise(a=1){return (Math.random()-.5)*a}
+
+// Okabe-Ito colorblind-safe palette
+const CB={blue:'#0072B2',sky:'#56B4E9',teal:'#009E73',amber:'#E69F00',verm:'#D55E00',pink:'#CC79A7',yellow:'#F0E442'};
+
+let T=0;
+
+
+// ── FIG 1: NEURON DIAGRAM ──
+function drawNeuron(){
+  const c=document.getElementById('c-neuron');
+  if(!c||!c.offsetWidth) return;
+  c.width=c.offsetWidth;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=css('--bg2'); ctx.fillRect(0,0,W,H);
+  const ink=css('--ink'),ink2=css('--ink2'),ink3=css('--ink3'),border=css('--border');
+  const m=css('--mono'),s=css('--sans');
+  const act=(sin(1.2,T,1,0)+1)/2;
+
+  // ── LEFT: single neuron ──
+  const xMid=W*0.44;
+  const nx=xMid*0.5, somaY=H*0.64, dendTip=H*0.16, axonEnd=H*0.88;
+
+  ctx.fillStyle=ink3; ctx.font='bold 11px '+s; ctx.textAlign='center';
+  ctx.fillText('Single pyramidal neuron',nx,13);
+
+  // Apical dendrite (gradient line)
+  const gd=ctx.createLinearGradient(nx,dendTip,nx,somaY);
+  gd.addColorStop(0,CB.sky); gd.addColorStop(1,CB.sky+'44');
+  ctx.beginPath(); ctx.moveTo(nx,somaY-15); ctx.lineTo(nx,dendTip+8);
+  ctx.strokeStyle=gd; ctx.lineWidth=3; ctx.stroke();
+
+  // Dendrite branches
+  [[H*.30,20],[H*.40,14],[H*.52,10]].forEach(([y,len])=>{
+    ctx.beginPath(); ctx.moveTo(nx-len,y); ctx.lineTo(nx+len,y);
+    ctx.strokeStyle=CB.sky+'66'; ctx.lineWidth=1.5; ctx.stroke();
+  });
+
+  // Synapse (input) dot at top
+  ctx.beginPath(); ctx.arc(nx,dendTip,7,0,Math.PI*2);
+  ctx.fillStyle=act>0.5?CB.sky:CB.sky+'88'; ctx.fill();
+
+  // "+" pole label
+  ctx.fillStyle=CB.sky; ctx.font='bold 13px '+s; ctx.textAlign='left';
+  ctx.fillText('+',nx+10,dendTip+5);
+  ctx.fillStyle=ink3; ctx.font='9px '+m;
+  ctx.fillText('PSP input',nx+24,dendTip+5);
+
+  // Soma — triangle shape (distinctive, not a circle)
+  ctx.beginPath();
+  ctx.moveTo(nx, somaY-15);
+  ctx.lineTo(nx-18, somaY+14);
+  ctx.lineTo(nx+18, somaY+14);
+  ctx.closePath();
+  ctx.fillStyle=`rgba(0,158,115,${0.18+act*0.45})`; ctx.fill();
+  ctx.strokeStyle=CB.teal; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=ink3; ctx.font='9px '+s; ctx.textAlign='left';
+  ctx.fillText('soma',nx+22,somaY+5);
+
+  // "−" pole
+  ctx.fillStyle=CB.verm; ctx.font='bold 13px '+s;
+  ctx.fillText('−',nx+10,somaY+18);
+
+  // Axon
+  ctx.beginPath(); ctx.moveTo(nx,somaY+14); ctx.lineTo(nx,axonEnd);
+  ctx.strokeStyle=ink3+'88'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=ink3; ctx.font='9px '+s;
+  ctx.fillText('axon',nx+8,axonEnd-4);
+
+  // Dipole arrow
+  const ax=nx-30;
+  ctx.strokeStyle=CB.sky; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(ax,somaY+5); ctx.lineTo(ax,dendTip+14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,dendTip+14); ctx.lineTo(ax-4,dendTip+24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,dendTip+14); ctx.lineTo(ax+4,dendTip+24); ctx.stroke();
+  ctx.fillStyle=CB.sky; ctx.font='7px '+m; ctx.textAlign='center';
+  ctx.save(); ctx.translate(ax-11,(dendTip+somaY)/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('dipole',0,0); ctx.restore();
+
+  // Divider
+  ctx.strokeStyle=border; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(xMid,18); ctx.lineTo(xMid,H-18); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── RIGHT: cortical column (population) ──
+  const rx=xMid+20, rW=W-rx-12;
+  ctx.fillStyle=ink3; ctx.font='bold 11px '+s; ctx.textAlign='center';
+  ctx.fillText('Cortical column',rx+rW/2,12);
+  ctx.font='8px '+m;
+  ctx.fillText('~6 million aligned neurons',rx+rW/2,24);
+
+  // Electrode — positioned below header with clear breathing room
+  const elecX=rx+rW/2, elecY=H*0.17;
+
+  // Scalp surface label above electrode
+  ctx.fillStyle=CB.amber+'cc'; ctx.font='bold 8px '+m; ctx.textAlign='center';
+  ctx.fillText('▲ scalp surface',elecX,elecY-5);
+
+  ctx.fillStyle=CB.amber+'bb';
+  ctx.fillRect(elecX-28,elecY,56,16);
+  ctx.strokeStyle=CB.amber; ctx.lineWidth=1.5;
+  ctx.strokeRect(elecX-28,elecY,56,16);
+  ctx.fillStyle='#060E16'; ctx.font='bold 8px '+m; ctx.textAlign='center';
+  ctx.fillText('ELECTRODE',elecX,elecY+11);
+
+  // Dashed line from electrode to neuron population
+  const popTop=H*0.29, popBot=H*0.77;
+  ctx.strokeStyle=CB.amber+'88'; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(elecX,elecY+16); ctx.lineTo(elecX,popTop); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=CB.amber; ctx.font='9px '+m; ctx.textAlign='right';
+  ctx.fillText('Σ fields',elecX-4,(elecY+16+popTop)/2+4);
+
+  // Cortex region label
+  ctx.fillStyle=CB.teal+'bb'; ctx.font='bold 8px '+m; ctx.textAlign='left';
+  ctx.fillText('cortex — signal source',rx+4,popTop+14);
+
+  // Mini neurons (5 aligned columns)
+  const N=5, spacing=rW/(N+1);
+  for(let i=0;i<N;i++){
+    const px=rx+spacing*(i+1);
+    const ia=(sin(1.2,T,1,i*0.55)+1)/2;
+    ctx.beginPath(); ctx.moveTo(px,popBot-20); ctx.lineTo(px,popTop+18);
+    ctx.strokeStyle=CB.sky+'cc'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(px,popBot-20);
+    ctx.lineTo(px-9,popBot-4);
+    ctx.lineTo(px+9,popBot-4);
+    ctx.closePath();
+    ctx.fillStyle=`rgba(0,158,115,${0.15+ia*0.55})`; ctx.fill();
+    ctx.strokeStyle=CB.teal; ctx.lineWidth=1.2; ctx.stroke();
+    // short axon stub — stays clear of EEG trace
+    ctx.beginPath(); ctx.moveTo(px,popBot-4); ctx.lineTo(px,popBot+8);
+    ctx.strokeStyle=ink3+'55'; ctx.lineWidth=1.2; ctx.stroke();
+  }
+
+  // EEG trace (dark strip) — well below neuron population
+  const traceY=H*0.91, traceH=H*0.083;
+  ctx.fillStyle='#060E16';
+  ctx.fillRect(rx,traceY-traceH/2,rW,traceH);
+  ctx.strokeStyle=CB.sky; ctx.lineWidth=1.5;
+  ctx.shadowColor=CB.sky; ctx.shadowBlur=3;
+  ctx.beginPath();
+  for(let px=0;px<rW;px++){
+    const t=T*0.7-(px/rW)*4;
+    const v=sin(10,t,.38)+sin(3,t,.14)+noise(.012);
+    const y=traceY-v*13;
+    px===0?ctx.moveTo(rx+px,y):ctx.lineTo(rx+px,y);
+  }
+  ctx.stroke(); ctx.shadowBlur=0;
+  ctx.fillStyle=CB.sky; ctx.font='8px '+m; ctx.textAlign='left';
+  ctx.fillText('EEG signal (recorded at scalp)',rx+4,traceY-traceH/2+10);
+  ctx.textAlign='left';
+}
+
+// ── FIG 2: TISSUE LAYERS ──
+function drawLayers(){
+  const c=document.getElementById('c-layers');
+  if(!c||!c.offsetWidth) return;
+  c.width=c.offsetWidth;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=css('--bg2'); ctx.fillRect(0,0,W,H);
+  const ink2=css('--ink2'),ink3=css('--ink3'),m=css('--mono'),s=css('--sans');
+
+  const lays=[
+    {lbl:'Electrode (Ag/AgCl)',sub:'picks up signal here',fc:CB.amber+'22',sc:CB.amber,pct:'~0.1–0.5%',ps:0.3,h:44},
+    {lbl:'Scalp & skin',sub:'ρ ≈ 20 kΩ·cm',fc:CB.pink+'18',sc:CB.pink+'99',pct:'~0.1–0.5%',ps:0.3,h:46},
+    {lbl:'Skull',sub:'ρ ≈ 80× brain — dominant barrier',fc:'#EDE5C0',sc:'#C0A850',pct:'~1–2%',ps:1.5,h:70},
+    {lbl:'CSF',sub:'highly conductive, ρ ≈ 0.65 Ω·m — barely attenuates',fc:'#C8E0FF',sc:'#88AACC',pct:'~70–90%',ps:80,h:46},
+    {lbl:'Cortex (grey matter)',sub:'source of EEG signal — 100%',fc:CB.teal+'18',sc:CB.teal+'88',pct:'100%',ps:100,h:H-244},
+  ];
+
+  const xPct=W*0.56; // where % labels go
+  const ly0=38;
+  let ly=ly0;
+
+  // Column headers
+  ctx.fillStyle=ink3; ctx.font='bold 9px '+m; ctx.textAlign='left';
+  ctx.fillText('TISSUE LAYER',8,25);
+  ctx.textAlign='center';
+  ctx.fillText('SIGNAL AT THIS LEVEL',xPct+(W-xPct)/2,25);
+
+  lays.forEach(l=>{
+    // Layer strip (left column)
+    ctx.fillStyle=l.fc; ctx.fillRect(0,ly,xPct-8,l.h);
+    ctx.strokeStyle=l.sc; ctx.lineWidth=1; ctx.strokeRect(0,ly,xPct-8,l.h);
+    ctx.fillStyle=ink2; ctx.font='bold 11px '+s; ctx.textAlign='left';
+    ctx.fillText(l.lbl,8,ly+l.h/2+1);
+    if(l.h>22){
+      ctx.fillStyle=ink3; ctx.font='9px '+m;
+      ctx.fillText(l.sub,8,ly+l.h/2+13);
+    }
+    // Bar chart (right column) — 60 px reserved on far right for the text label
+    const barAvail=W-xPct-64;
+    const barW=barAvail*(Math.log10(l.ps+0.1)/Math.log10(110));
+    const bx=xPct+8;
+    ctx.fillStyle=CB.blue+'20';
+    ctx.fillRect(bx,ly+6,Math.max(barW,3),l.h-12);
+    ctx.strokeStyle=CB.blue+'44'; ctx.lineWidth=1;
+    ctx.strokeRect(bx,ly+6,Math.max(barW,3),l.h-12);
+    // Percentage — fixed right-aligned position, always readable
+    ctx.fillStyle=CB.blue; ctx.font='bold 11px '+s; ctx.textAlign='right';
+    ctx.fillText(l.pct,W-6,ly+l.h/2+4);
+    ly+=l.h;
+  });
+
+  // Upward arrow in the gap between columns (signal direction)
+  const ax=xPct, aTop=ly0+8, aBot=ly0+lays.reduce((a,l)=>a+l.h,0)-8;
+  ctx.strokeStyle=CB.blue+'66'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(ax,aBot); ctx.lineTo(ax,aTop+10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,aTop+10); ctx.lineTo(ax-4,aTop+18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,aTop+10); ctx.lineTo(ax+4,aTop+18); ctx.stroke();
+  ctx.textAlign='left';
+}
+
+// ── 10-20 HEAD DIAGRAM ──
+const ELEC20=[
+  {id:'Fp1',dx:-.28,dy:-.78,r:'F'},{id:'Fp2',dx:.28,dy:-.78,r:'F'},
+  {id:'F7',dx:-.68,dy:-.4,r:'F'},{id:'F3',dx:-.34,dy:-.52,r:'F'},
+  {id:'Fz',dx:0,dy:-.56,r:'F'},{id:'F4',dx:.34,dy:-.52,r:'F'},{id:'F8',dx:.68,dy:-.4,r:'F'},
+  {id:'T3',dx:-.98,dy:0,r:'T'},{id:'C3',dx:-.48,dy:0,r:'C'},
+  {id:'Cz',dx:0,dy:0,r:'C'},{id:'C4',dx:.48,dy:0,r:'C'},{id:'T4',dx:.98,dy:0,r:'T'},
+  {id:'T5',dx:-.7,dy:.5,r:'T'},{id:'P3',dx:-.34,dy:.52,r:'P'},
+  {id:'Pz',dx:0,dy:.56,r:'P'},{id:'P4',dx:.34,dy:.52,r:'P'},{id:'T6',dx:.7,dy:.5,r:'T'},
+  {id:'O1',dx:-.28,dy:.83,r:'O'},{id:'Oz',dx:0,dy:.88,r:'O'},{id:'O2',dx:.28,dy:.83,r:'O'},
+];
+const RCOL={F:CB.blue,C:CB.teal,T:CB.amber,P:CB.pink,O:CB.verm};
+
+function drawHead(c,small){
+  if(!c||!c.offsetWidth) return;
+  c.width=c.offsetWidth;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=css('--bg2'); ctx.fillRect(0,0,W,H);
+  const cx=W/2, cy=small?H*.52:H*.50;
+  const rx=small?Math.min(W*.38,66):Math.min(W*.34,142);
+  const ry=small?Math.min(H*.40,42):Math.min(H*.40,126);
+  if(!small){
+    [-1,1].forEach(s=>{
+      ctx.beginPath(); ctx.ellipse(cx+s*(rx+8),cy,7,13,0,0,Math.PI*2);
+      ctx.fillStyle=css('--bg3'); ctx.fill();
+      ctx.strokeStyle=css('--ink'); ctx.lineWidth=1.5; ctx.stroke();
+    });
+  }
+  ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+  ctx.fillStyle=css('--bg'); ctx.fill();
+  ctx.strokeStyle=css('--ink'); ctx.lineWidth=small?1.5:2.5; ctx.stroke();
+  ctx.strokeStyle=css('--border'); ctx.lineWidth=.8; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(cx,cy-ry); ctx.lineTo(cx,cy+ry); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-rx,cy); ctx.lineTo(cx+rx,cy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(cx-15,cy-ry+4); ctx.quadraticCurveTo(cx,cy-ry-18,cx+15,cy-ry+4);
+  ctx.strokeStyle=css('--ink'); ctx.lineWidth=2; ctx.stroke();
+  if(!small){
+    ctx.fillStyle=css('--ink3'); ctx.font='9px '+css('--mono'); ctx.textAlign='center';
+    ctx.fillText('Nasion',cx,cy-ry-26);
+    ctx.fillText('Inion',cx,cy+ry+16);
+  }
+  const r=small?3.5:9;
+  ELEC20.forEach(e=>{
+    const x=cx+e.dx*rx, y=cy+e.dy*ry, col=RCOL[e.r];
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=col+(small?'99':'cc'); ctx.fill();
+    ctx.strokeStyle=css('--bg'); ctx.lineWidth=small?.8:1.5; ctx.stroke();
+    if(!small){
+      ctx.font='bold 9px '+css('--mono');
+      const lbl=e.id, tw=ctx.measureText(lbl).width;
+      ctx.fillStyle=css('--bg2')+'ee';
+      ctx.fillRect(x-tw/2-2,y-r-14,tw+4,12);
+      ctx.fillStyle=col; ctx.textAlign='center';
+      ctx.fillText(lbl,x,y-r-4);
+    }
+  });
+  ctx.textAlign='left';
+}
+
+// ── WAVE CARDS ──
+const WAVE_DEFS=[
+  {name:'Delta (δ)',hz:'0.5–4 Hz · 100–200 µV',col:CB.blue,f:2,a:.76,
+   desc:'Dominant during deep sleep (N3) and anaesthesia. The slowest and largest EEG rhythm, driven by thalamocortical circuits. Pathological delta during wakefulness suggests brain injury or lesion.'},
+  {name:'Theta (θ)',hz:'4–8 Hz · 50–100 µV',col:CB.amber,f:6,a:.54,
+   desc:'Prominent during drowsiness, meditation, and memory encoding. Frontal midline theta (Fz) indexes working memory load. Hippocampal theta organises episodic memory formation.'},
+  {name:'Alpha (α)',hz:'8–13 Hz · 30–50 µV',col:CB.teal,f:10,a:.38,
+   desc:'Signature of relaxed wakefulness. Strongest over occipital cortex with eyes closed. Suppresses when eyes open or during mental effort. Individual peak frequency (~10 Hz) is a biomarker of cognitive processing speed.'},
+  {name:'Beta (β)',hz:'13–30 Hz · 10–30 µV',col:CB.sky,f:20,a:.22,
+   desc:'Active during thinking, attention, and motor planning. Desynchronises before voluntary movement (ERD) over motor cortex and rebounds after movement stops (ERS). The primary signal for motor imagery BCI systems.'},
+  {name:'Gamma (γ)',hz:'30–100 Hz · 5–10 µV',col:CB.pink,f:40,a:.12,
+   desc:'Fastest and lowest amplitude. Linked to active perception, feature binding, and conscious processing. Hard to record at the scalp due to skull filtering and muscle artifact contamination.'},
+  {name:'Composite (realistic EEG)',hz:'All bands superimposed',col:CB.verm,f:null,a:.6,
+   desc:'Real EEG is always a mix of all bands simultaneously. This trace combines all five at biologically plausible amplitudes — the complex, aperiodic waveform that clinicians actually read.'},
+];
+let wcBuilt=false;
+function buildWaveCards(){
+  if(wcBuilt) return; wcBuilt=true;
+  const grid=document.getElementById('wave-grid'); if(!grid) return;
+  WAVE_DEFS.forEach((w,i)=>{
+    const d=document.createElement('div'); d.className='wave-card';
+    d.innerHTML=`<div class="wc-info"><div class="wc-name" style="color:${w.col}">${w.name}</div><div class="wc-hz">${w.hz}</div><div class="wc-desc">${w.desc}</div></div><div class="wc-scope"><canvas id="wc${i}" height="52"></canvas></div>`;
+    grid.appendChild(d);
+  });
+}
+function drawWaveCards(){
+  buildWaveCards();
+  WAVE_DEFS.forEach((w,i)=>{
+    const c=document.getElementById('wc'+i); if(!c) return;
+    c.width=c.offsetWidth||155;
+    const ctx=c.getContext('2d'),W=c.width,H=c.height;
+    ctx.fillStyle='#060E16'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#0A1A2A'; ctx.lineWidth=.8;
+    ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+    ctx.strokeStyle=w.col; ctx.lineWidth=1.6;
+    ctx.shadowColor=w.col; ctx.shadowBlur=3;
+    ctx.beginPath();
+    for(let px=0;px<W;px++){
+      const t=T-(2*(1-px/W));
+      const v=w.f?sin(w.f,t,w.a)+noise(.014):sin(2,t,.30)+sin(6,t,.14)+sin(10,t,.20,0.4)+sin(20,t,.07)+noise(.022);
+      const y=H/2-v*(H/2-5);
+      px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke(); ctx.shadowBlur=0;
+  });
+}
+
+// ── CLINICAL EXAMPLES ──
+const CH8=['Fp1','F3','C3','P3','O1','F7','T3','T5'];
+const SC8=[CB.blue,CB.sky,CB.teal,CB.amber,CB.verm,CB.pink,CB.yellow,'#80CFFF'];
+const CSTATE={normal:{on:false,t:0},absence:{on:false,t:0},focal:{on:false,t:0},artifact:{on:false,t:0}};
+
+function clinicalTrigger(n){CSTATE[n].on=true; CSTATE[n].t=0;}
+function clinicalReset(n){CSTATE[n].on=false; CSTATE[n].t=0;}
+
+function scopeCh(id,sigFn){
+  const c=document.getElementById(id); if(!c||!c.offsetWidth) return;
+  c.width=c.offsetWidth;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.fillStyle='#060E16'; ctx.fillRect(0,0,W,H);
+  const nCh=CH8.length, chH=H/nCh, lw=44, dur=6;
+  ctx.strokeStyle='#0A1A2A'; ctx.lineWidth=.8;
+  for(let s=0;s<=dur;s++){
+    const x=lw+(s/dur)*(W-lw);
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+    ctx.fillStyle='#2A4040'; ctx.font='9px '+(css('--mono'));
+    ctx.fillText(s+'s',x+2,H-3);
+  }
+  CH8.forEach((ch,i)=>{
+    const y0=i*chH+chH/2, ys=chH*.40;
+    ctx.strokeStyle='#0A1A2A'; ctx.lineWidth=.4;
+    ctx.beginPath(); ctx.moveTo(lw,i*chH); ctx.lineTo(W,i*chH); ctx.stroke();
+    // Larger, readable channel label
+    ctx.fillStyle=SC8[i]; ctx.font='bold 11px '+(css('--mono'));
+    ctx.fillText(ch,4,y0+4);
+    ctx.strokeStyle=SC8[i]; ctx.lineWidth=1.3;
+    ctx.shadowColor=SC8[i]; ctx.shadowBlur=2;
+    ctx.beginPath();
+    for(let px=lw;px<W;px++){
+      const t=T-dur+((px-lw)/(W-lw))*dur;
+      const y=y0-sigFn(t,i,ch)*ys;
+      px===lw?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke(); ctx.shadowBlur=0;
+  });
+}
+
+function drawNormalEEG(){
+  if(CSTATE.normal.on) CSTATE.normal.t+=0.016;
+  const eyesOpen=CSTATE.normal.on&&CSTATE.normal.t>0.6;
+  scopeCh('c-normal',(t,i,ch)=>{
+    const isOcc=ch==='O1';
+    if(isOcc&&!eyesOpen) return sin(10,t,.55,i*.3)+sin(10.5,t,.14)+noise(.025);
+    if(isOcc&&eyesOpen)  return sin(20,t,.11,i*.4)+noise(.035);
+    return sin(10,t,.16,i*.4)+sin(18,t,.09,i)+noise(.025);
+  });
+}
+function drawAbsenceEEG(){
+  if(CSTATE.absence.on) CSTATE.absence.t+=0.016;
+  const burst=CSTATE.absence.on&&CSTATE.absence.t>0.4&&CSTATE.absence.t<8;
+  scopeCh('c-absence',(t,i)=>{
+    if(!burst) return sin(10,t,.10,i*.4)+noise(.022);
+    const ph=(t*3)%1;
+    const spike=ph<.1?Math.exp(-Math.pow((ph-.05)/.03,2))*.9:0;
+    const wave=ph>=.1?sin(3,t,.42):0;
+    return (spike+wave)*.92+noise(.012);
+  });
+}
+function drawFocalEEG(){
+  if(CSTATE.focal.on) CSTATE.focal.t+=0.016;
+  scopeCh('c-focal',(t,i,ch)=>{
+    const onset=CSTATE.focal.on&&CSTATE.focal.t>0.4;
+    const isFocal=ch==='Fp1'||ch==='F3'||ch==='C3';
+    if(!onset) return sin(10,t,.10,i*.4)+noise(.026);
+    if(isFocal){
+      const prog=Math.min((CSTATE.focal.t-0.4)/7,1);
+      return sin(5+prog*6,t,.11+prog*.52,i*.3)+noise(.026);
+    }
+    return sin(10,t,.07,i*.4)+noise(.018);
+  });
+}
+function drawArtifactEEG(){
+  if(CSTATE.artifact.on) CSTATE.artifact.t+=0.016;
+  const jaw=CSTATE.artifact.on&&CSTATE.artifact.t>0.3&&CSTATE.artifact.t<3;
+  scopeCh('c-artifact',(t,i,ch)=>{
+    if(jaw&&(ch==='F7'||ch==='T3'||ch==='Fp1'||ch==='F3'))
+      return sin(55,t,.52)+sin(80,t,.40)+noise(.22);
+    return sin(10,t,.11,i*.4)+noise(.026);
+  });
+}
+
+// ── ANIMATION LOOP ──
+function loop(){
+  T+=0.016;
+  drawNeuron();
+  drawLayers();
+  drawHead(document.getElementById('c-electrode-diagram'),false);
+  drawWaveCards();
+  drawNormalEEG(); drawAbsenceEEG(); drawFocalEEG(); drawArtifactEEG();
+  requestAnimationFrame(loop);
+}
+function resizeAll(){
+  ['c-neuron','c-layers','c-electrode-diagram',
+   'c-normal','c-absence','c-focal','c-artifact'].forEach(id=>{
+    const c=document.getElementById(id);
+    if(c) c.width=c.offsetWidth||c.parentElement?.offsetWidth||600;
+  });
+  document.querySelectorAll('.wc-scope canvas').forEach(c=>{c.width=c.offsetWidth||155;});
+}
+window.addEventListener('load',()=>{
+  resizeAll(); loop();
+  const d=new Date();
+  document.getElementById('site-date').textContent=
+    d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+});
+window.addEventListener('resize',resizeAll);
+</script>

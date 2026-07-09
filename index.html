@@ -31,6 +31,14 @@ html,body{height:100%;font-family:var(--sans);font-size:15px;color:var(--ink);ba
 .mh-full{font-size:.5em;font-weight:400;letter-spacing:.06em;opacity:.6;color:#56B4E9}
 .mh-theme{background:none;border:1px solid #1A3050;color:#768390;font-size:.78rem;padding:4px 9px;border-radius:4px;cursor:pointer;font-family:var(--mono)}
 .mh-theme:hover{color:#56B4E9;border-color:#56B4E9}
+.mh-menu{display:none;background:none;border:1px solid #1A3050;color:#768390;font-size:.9rem;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--mono);line-height:1}
+.mh-menu:hover{color:#56B4E9;border-color:#56B4E9}
+.mobile-nav{display:none;position:fixed;top:58px;left:0;right:0;background:#060E16;border-bottom:1px solid #0A1A2A;z-index:98;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.mobile-nav.open{display:block}
+.mobile-nav .nav-btn{color:#768390;border-left-color:transparent;font-size:.9rem;padding:11px 18px}
+.mobile-nav .nav-btn:hover{color:#56B4E9;background:#0A1A2A}
+.mobile-nav .nav-btn.active{color:#56B4E9;border-left-color:#56B4E9;background:#0D2340}
+.mobile-nav .nb-n{color:#2A4060}
 
 /* ── LAYOUT ── */
 .layout{display:flex;height:calc(100vh - 58px - 30px);overflow:hidden}
@@ -127,6 +135,7 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 
 @media(max-width:660px){
   .sidebar{display:none}
+  .mh-menu{display:block}
   .panel{padding:22px 18px 60px}
   .cols-2,.elec-grid{grid-template-columns:1fr}
   .wave-card{flex-direction:column}
@@ -138,7 +147,16 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 <header class="masthead">
   <div class="mh-logo">EEG <span class="mh-full">Electroencephalogram</span></div>
   <button class="mh-theme" id="themeToggle">◐</button>
+  <button class="mh-menu" id="menuToggle">☰</button>
 </header>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button class="nav-btn active" data-tab="foundations"><span class="nb-n">01</span><span>Foundations</span></button>
+  <button class="nav-btn" data-tab="electrodes"><span class="nb-n">02</span><span>Electrodes</span></button>
+  <button class="nav-btn" data-tab="waves"><span class="nb-n">03</span><span>Brain Waves</span></button>
+  <button class="nav-btn" data-tab="clinical"><span class="nb-n">04</span><span>Clinical Examples</span></button>
+  <button class="nav-btn" data-tab="industry"><span class="nb-n">05</span><span>Industry Landscape</span></button>
+</nav>
 
 <div class="layout">
 
@@ -515,9 +533,16 @@ document.querySelectorAll('.nav-btn').forEach(b=>{
     document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
     const p=document.getElementById('panel-'+b.dataset.tab);
     if(p) p.classList.add('active');
-    b.classList.add('active');
+    // Keep both sidebar and mobile nav in sync
+    document.querySelectorAll('.nav-btn[data-tab="'+b.dataset.tab+'"]').forEach(x=>x.classList.add('active'));
     document.querySelector('.main').scrollTop=0;
+    document.getElementById('mobileNav').classList.remove('open');
   });
+});
+
+// ── MOBILE MENU TOGGLE ──
+document.getElementById('menuToggle').addEventListener('click',()=>{
+  document.getElementById('mobileNav').classList.toggle('open');
 });
 
 // ── UTILS ──

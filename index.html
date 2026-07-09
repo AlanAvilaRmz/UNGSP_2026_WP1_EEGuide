@@ -159,47 +159,47 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 
 <!-- ══ PANEL 01: FOUNDATIONS ══ -->
 <div class="panel active" id="panel-foundations">
-  <p class="site-note">* This is a representation to understand EEG as a tool — a first glance into the potential of these instruments for diagnosis and for curious minds. 🙂</p>
+  <p class="site-note">* This is a guide to help understand EEG as a tool — a first look at what these instruments can do, for diagnosis and for anyone curious about how the brain works. 🙂</p>
   <div class="eyebrow">Section 01 · Foundations</div>
   <h1>What is an EEG?</h1>
-  <p class="lede">An electroencephalogram (EEG) records the brain's electrical activity through electrodes placed on the scalp. It does not detect individual neurons — it captures the <em>synchronised sum</em> of millions of them firing together, with millisecond time resolution no other non-invasive brain scanner can match.</p>
+  <p class="lede">An EEG records electrical activity from the brain through electrodes placed on the scalp. It doesn't pick up individual neurons — it captures the combined signal of millions firing in synchrony. No other non-invasive brain imaging tool comes close to that time resolution.</p>
 
   <h3>A brief history</h3>
-  <p>The first human EEG was recorded by <strong>Hans Berger</strong> in Jena in 1924, but he waited until 1929 to publish — five years of self-doubt about what he had found.<span class="ref-link">[Berger 1929]</span> Edgar Adrian and B.H.C. Matthews independently confirmed the technique in Cambridge in 1934, giving EEG the scientific credibility it needed.<span class="ref-link">[Adrian &amp; Matthews 1934]</span> The <strong>10-20 international electrode placement system</strong> was introduced by Herbert Jasper in 1958, so that recordings from different laboratories could be meaningfully compared — a standard still used globally today.<span class="ref-link">[Jasper 1958]</span> Modern digital systems with 24-bit ADCs, 256-channel arrays, and sub-microvolt noise floors have since transformed EEG from an analogue chart recording into a quantitative neuroscience instrument.</p>
+  <p>Hans Berger made the first human EEG recording in Jena in 1924 — and then sat on the result for five years before publishing in 1929.<span class="ref-link">[Berger 1929]</span> He wasn't sure what he had found. It took Edgar Adrian and B.H.C. Matthews, working in Cambridge in 1934, to independently confirm the technique and give it the credibility it needed.<span class="ref-link">[Adrian &amp; Matthews 1934]</span> Then in 1958, Herbert Jasper introduced the <strong>10-20 system</strong> — a standardised map of 21 electrode positions across the skull, based on anatomical landmarks, so that recordings from any lab in the world could be compared.<span class="ref-link">[Jasper 1958]</span> That standard is still in use today, essentially unchanged. What has changed is the hardware — modern digital amplifiers with 24-bit converters and 256-channel arrays have turned EEG from an analogue chart into a proper quantitative tool.</p>
 
   <h3>How the signal is generated</h3>
-  <p>Brain cells communicate via tiny electrical pulses. The EEG signal comes mainly from <strong>postsynaptic potentials (PSPs)</strong> — slow voltage changes at synapses that last 10–100 ms.<span class="ref-link">[He et al. 2018]</span> A single neuron is too weak to detect at the scalp. But the cortex is arranged in <strong>columns of pyramidal neurons</strong>, all pointing in the same direction. When ~6 million neurons in a column fire together, their combined electrical effect — called a <strong>dipole</strong> — becomes large enough to reach a scalp electrode.</p>
+  <p>The EEG signal doesn't come from action potentials — it comes from <strong>postsynaptic potentials (PSPs)</strong>, the slow voltage changes at synapses that last around 10 to 100 ms.<span class="ref-link">[He et al. 2018]</span> A single neuron generates nothing detectable at the scalp. But the cortex organises neurons into <strong>columns of pyramidal cells</strong>, all aligned in the same direction. When around 6 million of them activate together, their combined electrical field — a <strong>dipole</strong> — becomes large enough to reach the surface electrode.</p>
 
   <div class="diagram">
     <canvas id="c-neuron" height="240"></canvas>
-    <div class="diagram-cap"><strong>Fig 1.</strong> Left: a single pyramidal neuron. When synaptic input arrives at the dendrite tip, it creates a positive pole (+) at the top and a negative pole (−) below — an electrical dipole. Right: millions of these neurons aligned in a cortical column. Their dipoles all point the same way and add up, producing a field large enough for the scalp electrode to detect. The live trace shows this summed EEG signal.</div>
+    <div class="diagram-cap"><strong>Fig 1.</strong> Left: a single pyramidal neuron. Synaptic input at the dendrite tip creates a positive pole (+) at the top and a negative pole (−) below — an electrical dipole. Right: millions of these neurons aligned in a cortical column. Their dipoles add up, producing a field large enough for the scalp electrode to detect. The live trace shows this summed signal.</div>
   </div>
 
   <h3>Why the signal weakens so much</h3>
-  <p>The electrical field from the cortex must pass through several tissue layers before reaching the scalp electrode. The skull is the dominant barrier — its electrical resistivity is roughly <strong>80× higher</strong> than brain tissue,<span class="ref-link">[Rush &amp; Driscoll 1969]</span> causing a dramatic drop in signal strength. The CSF layer just below the skull is highly conductive (ρ ≈ 0.65 Ω·m) and barely attenuates the signal, so the skull alone is responsible for most of the loss. By the time the cortical signal reaches the scalp, it has been reduced to roughly <strong>0.1–0.5%</strong> of its original amplitude.</p>
+  <p>To reach the electrode, the signal travels through cortex, CSF, skull, and scalp. The CSF is actually highly conductive (ρ ≈ 0.65 Ω·m) and barely attenuates anything. The skull is the problem — its resistivity is roughly <strong>80× higher</strong> than brain tissue,<span class="ref-link">[Rush &amp; Driscoll 1969]</span> and it's where most of the signal is lost. By the time it reaches the scalp, you're looking at about <strong>0.1–0.5%</strong> of the original amplitude. That's why EEG amplifiers need sub-microvolt noise floors, and why good electrode contact matters so much.</p>
 
   <div class="diagram">
     <canvas id="c-layers" height="300"></canvas>
-    <div class="diagram-cap"><strong>Fig 2.</strong> Signal attenuation through tissue layers. The CSF (below the skull) is highly conductive and passes most of the signal; the skull — with resistivity ~80× that of brain — is the dominant barrier, attenuating the signal to ~1–2%.<span class="ref-link">[Rush &amp; Driscoll 1969]</span> This is why EEG amplifiers must achieve a noise floor below 1 µV RMS — the signal reaching the electrode is just a few microvolts.</div>
+    <div class="diagram-cap"><strong>Fig 2.</strong> Signal attenuation through tissue layers. The CSF passes most of the signal; the skull — with resistivity ~80× that of brain — is the dominant barrier, cutting it down to ~1–2%.<span class="ref-link">[Rush &amp; Driscoll 1969]</span> What eventually reaches the scalp electrode is just a few microvolts.</div>
   </div>
 
   <h3>How EEG compares to other methods</h3>
   <div class="cols-2">
     <div class="col-card">
       <h4>EEG vs fMRI</h4>
-      <p>fMRI measures blood flow changes that lag neural activity by 4–6 seconds. EEG captures events in milliseconds. fMRI maps <em>where</em> deep regions activate; EEG maps <em>when</em> cortical processes happen.</p>
+      <p>fMRI tracks blood flow, which lags neural activity by 4–6 seconds. EEG measures electricity directly — millisecond resolution. fMRI tells you <em>where</em>, including deep structures. EEG tells you <em>when</em>, but only for cortical activity.</p>
     </div>
     <div class="col-card">
       <h4>EEG vs MEG</h4>
-      <p>MEG measures the same neural currents via their magnetic field. Less affected by the skull, better spatial resolution — but requires a magnetically shielded room and is far more expensive and less portable.</p>
+      <p>MEG picks up the magnetic field from the same neural currents. The skull doesn't distort magnetic fields the way it does electric ones, so spatial resolution is better. The catch: you need a magnetically shielded room and equipment that costs millions.</p>
     </div>
     <div class="col-card">
       <h4>EEG vs fNIRS</h4>
-      <p>fNIRS measures blood oxygenation via light — temporal resolution is seconds, not milliseconds. Portable and tolerant of movement, making it a complementary tool for wearable and neonatal studies.</p>
+      <p>fNIRS uses light to measure blood oxygenation — temporal resolution is in seconds, not milliseconds. It tolerates movement better though, which makes it useful for wearable studies and neonatal research.</p>
     </div>
     <div class="col-card">
       <h4>EEG vs intracranial (iEEG)</h4>
-      <p>Placing electrodes on or inside the brain gives 100–1000× larger signals and millimetre spatial resolution. Essential for epilepsy surgery planning but requires a neurosurgical procedure.</p>
+      <p>Electrodes on or inside the brain give signals 100–1000× larger, with millimetre spatial resolution. The obvious trade-off: it requires surgery. Used mainly in patients already being evaluated for epilepsy resection.</p>
     </div>
   </div>
 
@@ -218,34 +218,34 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 <div class="panel" id="panel-electrodes">
   <div class="eyebrow">Section 02 · Electrodes &amp; Hardware</div>
   <h1>Electrodes &amp; Hardware</h1>
-  <p class="lede">Each electrode converts ionic current in biological tissue into an electronic signal. The choice of electrode type determines signal quality, setup time, and whether the system is suitable for routine clinical use.</p>
+  <p class="lede">Every EEG electrode does the same basic job: convert ionic current in tissue into an electronic signal. The type you choose determines signal quality, setup time, and whether the system is practical for a given clinical context.</p>
 
   <h3>Clinically approved electrode types</h3>
   <div class="elec-grid">
     <div class="elec-card" style="border-top-color:#0072B2">
       <h4>Ag/AgCl — Clinical Standard</h4>
-      <p>Silver–silver chloride electrodes are the most widely used type in clinical EEG. Their electrochemical stability gives very low drift (&lt;50 µV/hour) and low noise. Applied with conductive gel to ensure good contact. CE marked and FDA cleared for routine clinical use.</p>
+      <p>Silver–silver chloride electrodes are the most widely used in clinical EEG. Their electrochemical stability keeps drift below 50 µV/hour and noise very low. Applied with conductive gel. CE marked and FDA cleared for routine use.</p>
       <span class="spec-tag">CE / FDA</span><span class="spec-tag">Low noise</span><span class="spec-tag">Requires gel</span>
     </div>
     <div class="elec-card" style="border-top-color:#009E73">
       <h4>Gold Cup — Research Standard</h4>
-      <p>Cup-shaped gold electrodes filled with conductive paste. Widely used in ERP research and clinical labs. Biocompatible, durable, and well-characterised signal properties. Require gel or paste and ~20 min preparation time for a full cap.</p>
+      <p>Cup-shaped gold electrodes filled with conductive paste. Standard in ERP research and clinical labs — biocompatible, durable, well-characterised. Requires about 20 minutes to set up a full cap.</p>
       <span class="spec-tag">CE / FDA</span><span class="spec-tag">ERP research</span><span class="spec-tag">Requires paste</span>
     </div>
     <div class="elec-card" style="border-top-color:#E69F00">
       <h4>Active Dry — No Gel Needed</h4>
-      <p>Pin or foam electrodes with a built-in amplifier at the electrode site. No gel required — scalp contact alone is sufficient. Signal quality is lower than wet electrodes but enables rapid deployment and ambulatory monitoring. Available in several CE-marked systems.</p>
+      <p>Pin or foam electrodes with a built-in amplifier at the site. No gel — scalp contact alone is enough. Signal quality is lower than wet electrodes, but setup is fast and works for ambulatory monitoring.</p>
       <span class="spec-tag">CE marked</span><span class="spec-tag">No gel</span><span class="spec-tag">Ambulatory</span>
     </div>
     <div class="elec-card" style="border-top-color:#CC79A7">
       <h4>Saline Felt — Rapid Deployment</h4>
-      <p>Saline-soaked felt pads provide low-impedance contact without gel, enabling setup by non-specialist staff in under 5 minutes. Used in ICU and emergency settings. Electrodes dry out after 8–12 hours. Available in FDA-cleared ICU monitoring systems.</p>
+      <p>Saline-soaked felt pads provide good contact without gel. Can be set up by bedside nurses in under 5 minutes. Used in ICU and emergency settings. They dry out after 8–12 hours, so not suitable for long recordings.</p>
       <span class="spec-tag">CE / FDA</span><span class="spec-tag">Fast setup</span><span class="spec-tag">ICU / emergency</span>
     </div>
   </div>
 
   <h3>The 10-20 international placement system</h3>
-  <p>Standardised by Jasper in 1958,<span class="ref-link">[Jasper 1958]</span> the <strong>10-20 system</strong> defines 21 electrode positions as percentages (10% and 20%) of skull distances between anatomical landmarks (nasion, inion, preauricular points). This ensures recordings are comparable across laboratories worldwide. Extended systems use 64, 128, or 256 channels.</p>
+  <p>Standardised by Jasper in 1958,<span class="ref-link">[Jasper 1958]</span> the <strong>10-20 system</strong> places 21 electrodes at positions defined as 10% and 20% of skull distances between anatomical landmarks — nasion, inion, and preauricular points. This makes recordings comparable across institutions worldwide. For higher-density research, extended systems go up to 256 channels.</p>
 
   <div class="diagram">
     <canvas id="c-electrode-diagram" height="320"></canvas>
@@ -256,19 +256,19 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
   <div class="cols-2">
     <div class="col-card">
       <h4>Spatial localisation</h4>
-      <p>A single electrode cannot identify the source of a signal — it records the sum of all activity beneath it. Comparing amplitude differences across many channels lets computational methods triangulate the active cortical region.</p>
+      <p>A single electrode can't tell you where a signal comes from — it just sums everything beneath it. Comparing the distribution across many channels lets computational methods estimate which cortical region is active.</p>
     </div>
     <div class="col-card">
       <h4>Source separation</h4>
-      <p>Artefacts and brain signals that differ in their scalp distribution (e.g., eye blinks at Fp1 vs. visual responses at O1) can be mathematically separated using Independent Component Analysis (ICA).</p>
+      <p>Different sources — brain signals and artefacts — have different distributions across the scalp. ICA can separate them mathematically. Eye blinks show up at Fp1, visual responses at O1. Easy to dissociate with enough channels.</p>
     </div>
   </div>
 
   <h3>Amplifier requirements</h3>
-  <p>A clinical EEG amplifier needs: input impedance &gt;100 MΩ, <strong>CMRR &gt;100 dB</strong> at 50/60 Hz (to reject mains hum), noise floor &lt;1 µV RMS, and bandwidth 0.1–300 Hz. Modern 24-bit ADCs provide sufficient dynamic range to capture both large slow waves and subtle fast oscillations simultaneously.</p>
+  <p>A clinical EEG amplifier needs input impedance above 100 MΩ, <strong>CMRR above 100 dB</strong> at 50/60 Hz to reject mains interference, noise below 1 µV RMS, and bandwidth 0.1–300 Hz. Modern 24-bit converters give enough dynamic range to capture slow waves and fast oscillations at the same time.</p>
 
   <h3>Emerging materials — conducting polymers</h3>
-  <p><strong>PEDOT:PSS</strong> (poly(3,4-ethylenedioxythiophene) doped with poly(styrene sulfonate)) is a leading research material for next-generation bioelectronic interfaces. Unlike metal electrodes, it combines mixed ionic–electronic conductivity, very low impedance, and a mechanical softness — Young's modulus ~1–10 MPa when hydrated — that is far closer to neural tissue than platinum or gold. It can also record electrophysiology and detect neurochemicals in the same device, making it central to the emerging field of organic bioelectronics.<span class="ref-link">[Rivnay et al. 2018]</span> These properties make PEDOT:PSS a key material for bioelectronic interfaces.<span class="ref-link">[Avila et al. 2026]</span> Current research is still actively evolving — open challenges include long-term stability under chronic implantation, scalable fabrication of high-density arrays, and the regulatory steps needed for clinical translation.<span class="ref-link">[Paulsen et al. 2020]</span></p>
+  <p><strong>PEDOT:PSS</strong> (poly(3,4-ethylenedioxythiophene) doped with poly(styrene sulfonate)) is probably the most studied material in organic bioelectronics right now. What makes it unusual is that it conducts through both electrons and ions — most materials do one or the other. It's also mechanically soft when hydrated, with a Young's modulus of around 1–10 MPa, which is far closer to neural tissue than any metal electrode. That mechanical match matters for chronic implants, where rigid metals cause tissue damage over time. On top of that, it can record electrophysiology and detect neurochemicals in the same device — which is what makes it central to the field of organic bioelectronics.<span class="ref-link">[Rivnay et al. 2018]</span> We've been working on applying these properties to next-generation bioelectronic interfaces.<span class="ref-link">[Avila et al. 2026]</span> The field is still actively evolving — long-term stability under chronic conditions, scalable fabrication of high-density arrays, and the regulatory path to clinical use are all still open questions.<span class="ref-link">[Paulsen et al. 2020]</span></p>
   <div class="callout callout-warn">
     <p><strong>Not CE/FDA approved for routine clinical EEG.</strong> Conducting polymer electrodes are a research-stage technology. None are currently indicated for routine diagnostic scalp EEG, though early-phase human studies with implantable polymer arrays are underway.</p>
   </div>
@@ -288,30 +288,30 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 <div class="panel" id="panel-waves">
   <div class="eyebrow">Section 03 · Frequency Bands</div>
   <h1>The five frequency bands</h1>
-  <p class="lede">EEG is analysed by dividing the signal into frequency bands. Each band reflects distinct neural processes, cognitive states, and clinical patterns. The animated oscilloscope traces below show each band at biologically accurate relative frequencies and amplitudes.</p>
+  <p class="lede">EEG analysis usually starts by breaking the signal into frequency bands. Each one reflects a different brain state — and the differences are often obvious once you know what to look for. The animated traces below show each band at realistic relative frequencies and amplitudes.</p>
 
   <div class="wave-grid" id="wave-grid"></div>
 
   <h3>Event-related desynchronisation &amp; synchronisation</h3>
-  <p>When a cognitive or sensory event occurs, oscillatory power in a given band can either decrease (<strong>ERD</strong> — event-related desynchronisation) or increase (<strong>ERS</strong> — event-related synchronisation) relative to a pre-event baseline.<span class="ref-link">[Pfurtscheller &amp; Lopes da Silva 1999]</span> These changes are the basis of many BCI systems and cognitive neuroscience paradigms.</p>
+  <p>When an event happens — a stimulus, a movement, a cognitive task — oscillatory power in a given band can either drop (<strong>ERD</strong> — event-related desynchronisation) or increase (<strong>ERS</strong> — event-related synchronisation) relative to a pre-event baseline.<span class="ref-link">[Pfurtscheller &amp; Lopes da Silva 1999]</span> This is the core mechanism behind most BCI systems and a lot of cognitive neuroscience research.</p>
   <div class="cols-2">
     <div class="col-card">
       <h4>ERD — power decreases</h4>
-      <p>Alpha ERD over occipital cortex when eyes open or visual input arrives. Beta ERD over contralateral motor cortex just before voluntary movement — the core signal for motor imagery BCI prosthetics.</p>
+      <p>Alpha drops over occipital cortex when the eyes open or visual input arrives. Beta drops over the contralateral motor cortex just before voluntary movement — this is the signal that most motor imagery BCIs are built on.</p>
     </div>
     <div class="col-card">
       <h4>ERS — power increases</h4>
-      <p>Beta ERS ("beta rebound") 500–1000 ms after movement completion. Frontal theta ERS at Fz during working memory load — a reliable cognitive effort marker used in neuroergonomics research.</p>
+      <p>Beta rebounds 500–1000 ms after movement ends — the so-called beta rebound. Frontal theta at Fz increases during working memory tasks. Reliable enough to use as a cognitive effort marker in applied settings.</p>
     </div>
   </div>
 
   <h3>Signal processing pipeline</h3>
   <ol class="proc-steps">
     <li><span><strong>High-pass filter (0.1–1 Hz)</strong> — removes slow DC drifts from sweat and electrode movement.</span></li>
-    <li><span><strong>Re-reference</strong> — subtract a common reference (average of all electrodes, or linked mastoids) so channels are comparable.</span></li>
-    <li><span><strong>Artifact removal / ICA</strong> — identify and remove eye blinks (frontal channels), jaw muscle noise (high-frequency, temporal), and heartbeat artefacts using Independent Component Analysis.</span></li>
-    <li><span><strong>Epoching</strong> — cut the continuous signal into short time windows locked to experimental events (e.g., stimulus onset ±1 s) for event-related analysis.</span></li>
-    <li><span><strong>Spectral analysis</strong> — compute power spectra (FFT) or time-frequency maps (wavelet) to extract band power, ERD/ERS, or evoked potentials for statistical analysis or classification.</span></li>
+    <li><span><strong>Re-reference</strong> — subtract a common reference (average of all electrodes, or linked mastoids) so channels are on the same scale.</span></li>
+    <li><span><strong>Artefact removal / ICA</strong> — identify and remove eye blinks, jaw muscle noise, and heartbeat artefacts using Independent Component Analysis.</span></li>
+    <li><span><strong>Epoching</strong> — cut the continuous signal into time windows locked to experimental events (e.g. stimulus onset ±1 s).</span></li>
+    <li><span><strong>Spectral analysis</strong> — FFT or wavelets to extract band power, ERD/ERS, or evoked potentials for statistical analysis or classification.</span></li>
   </ol>
 
   <h3>References</h3>
@@ -326,14 +326,14 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 <div class="panel" id="panel-clinical">
   <div class="eyebrow">Section 04 · Clinical Examples</div>
   <h1>Reading clinical EEG patterns</h1>
-  <p class="lede">Clinical neurophysiologists identify brain conditions by recognising specific patterns in the EEG recording. Press <strong>Trigger</strong> to start each example and <strong>Reset</strong> to return to baseline.</p>
+  <p class="lede">Clinicians read EEG by recognising specific patterns in the traces. Some of these are remarkably distinctive — a trained eye spots them immediately. Press <strong>Trigger</strong> to start each example and <strong>Reset</strong> to go back to baseline.</p>
 
   <div class="callout callout-warn">
-    <p><strong>* For public understanding only.</strong> The traces shown here are schematic representations designed to illustrate the <em>concept</em> of each pattern. They are not real clinical recordings and do not represent actual patient data. This content is intended for general education — it is not a substitute for clinical EEG training, interpretation guidelines, or medical advice.</p>
+    <p><strong>* For public understanding only.</strong> The traces here are schematic representations — they illustrate the concept of each pattern, not real patient data. This is general education, not a substitute for clinical EEG training or medical advice.</p>
   </div>
 
   <h3>Normal resting EEG *</h3>
-  <p>A healthy adult at rest shows <strong>posterior alpha</strong> (8–13 Hz) strongest at the occipital electrodes (O1/O2) with eyes closed.<span class="ref-link">[Pfurtscheller &amp; Lopes da Silva 1999]</span> When eyes open — or a task begins — alpha disappears (desynchronises). Other regions show lower-amplitude beta activity.</p>
+  <p>A relaxed adult with eyes closed shows strong alpha oscillations over the occipital electrodes, O1 and O2.<span class="ref-link">[Pfurtscheller &amp; Lopes da Silva 1999]</span> The moment the eyes open, alpha drops — almost immediately. That suppression is one of the most consistent and reliable signals in all of EEG.</p>
   <div class="clinical-example">
     <div class="ex-controls">
       <span class="ex-label">Example 1</span>
@@ -344,7 +344,7 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
   </div>
 
   <h3>Absence epilepsy — 3 Hz spike-wave *</h3>
-  <p>Absence seizures produce a highly distinctive pattern: <strong>3 Hz spike-wave complexes</strong> appearing simultaneously across all channels (generalised).<span class="ref-link">[Fisher et al. 2017]</span> Each burst lasts 5–30 seconds. The patient is briefly unresponsive but does not convulse. Highly treatable once correctly identified.<span class="ref-link">[Berg et al. 2010]</span></p>
+  <p>Absence seizures produce one of the most recognisable patterns in clinical EEG — <strong>3 Hz spike-wave complexes</strong> appearing simultaneously across every channel.<span class="ref-link">[Fisher et al. 2017]</span> Each burst lasts 5 to 30 seconds. The patient briefly loses awareness without convulsing. Once the pattern is identified correctly, it's very treatable.<span class="ref-link">[Berg et al. 2010]</span></p>
   <div class="clinical-example">
     <div class="ex-controls">
       <span class="ex-label">Example 2</span>
@@ -355,7 +355,7 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
   </div>
 
   <h3>Focal seizure onset *</h3>
-  <p>Focal seizures begin in one cortical region and may or may not spread.<span class="ref-link">[Fisher et al. 2017]</span> The EEG shows a localised build-up of rhythmic activity — typically increasing frequency — starting in a few channels before becoming generalised. Identifying the focus is critical for surgical planning.</p>
+  <p>Focal seizures start in one cortical region and may or may not spread.<span class="ref-link">[Fisher et al. 2017]</span> The EEG shows a localised build-up of rhythmic activity — typically accelerating — in a few channels before it goes generalised. Finding that onset zone is the whole point of EEG in pre-surgical evaluation.</p>
   <div class="clinical-example">
     <div class="ex-controls">
       <span class="ex-label">Example 3</span>
@@ -366,7 +366,7 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
   </div>
 
   <h3>Muscle artifact *</h3>
-  <p>Scalp muscles produce high-frequency (&gt;30 Hz) electrical activity that contaminates the EEG. Muscle artifact — often from jaw clenching or forehead frowning — is one of the most common sources of false positives in automated seizure detection algorithms.</p>
+  <p>Scalp muscles generate high-frequency noise above 30 Hz that can easily contaminate the recording. Jaw clenching and forehead frowning are the most common culprits. This is also one of the main reasons automated seizure detectors produce false positives in practice.</p>
   <div class="clinical-example">
     <div class="ex-controls">
       <span class="ex-label">Example 4</span>
@@ -381,7 +381,7 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
     <li>Fisher RS et al. Operational classification of seizure types by the International League Against Epilepsy. <em>Epilepsia</em> 2017;58:522–530.</li>
     <li>Berg AT et al. Revised terminology and concepts for organization of seizures and epilepsies: report of the ILAE Commission. <em>Epilepsia</em> 2010;51:676–685.</li>
     <li>Pfurtscheller G, Lopes da Silva FH. Event-related EEG/MEG synchronization and desynchronization. <em>Clin Neurophysiol</em> 1999;110:1842–1857.</li>
-    <li>Niedermeyer E, Lopes da Silva FH (Eds). <em>Niedermeyer's Electroencephalography</em>, 7th ed. Oxford University Press, 2017. (Standard clinical reference for EEG pattern interpretation.)</li>
+    <li>Niedermeyer E, Lopes da Silva FH (Eds). <em>Niedermeyer's Electroencephalography</em>, 7th ed. Oxford University Press, 2017.</li>
   </ol>
 </div>
 
@@ -389,7 +389,7 @@ p{line-height:1.7;color:var(--ink2);margin-bottom:13px;max-width:680px}
 <div class="panel" id="panel-industry">
   <div class="eyebrow">Section 05 · Industry Landscape</div>
   <h1>EEG technology landscape</h1>
-  <p class="lede">The EEG market spans clinical hospital systems, ambulatory monitors, AI-assisted interpretation tools, and research platforms. Below is an overview of key players by segment.</p>
+  <p class="lede">The EEG market covers clinical hospital systems, ambulatory monitors, AI-assisted reading tools, and research platforms. Below is a practical overview of the key players by segment.</p>
 
   <h3>What a hospital needs for a complete clinical EEG</h3>
   <table class="ind-table">
